@@ -1,0 +1,85 @@
+name: Build Zuno Devices
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Android APK
+            os: ubuntu-latest
+            target: android
+            artifact: android-apk
+            path: build/app/outputs/flutter-apk/*.apk
+          - name: Web
+            os: ubuntu-latest
+            target: web
+            artifact: web-build
+            path: build/web/
+          - name: Windows
+            os: windows-latest
+            target: windows
+            artifact: windows-x64
+            path: build/windows/x64/runner/Release/
+          - name: macOS
+            os: macos-latest
+            target: macos
+            artifact: macos-app
+            path: build/macos/Build/Products/Release/*.app
+          - name: Linux
+            os: ubuntu-latest
+            target: linux
+            artifact: linux-x64
+            path: build/linux/x64/release/bundle/
+          - name: iOS unsigned app bundle
+            os: macos-latest
+            target: ios
+            artifact: ios-unsigned-app
+            path: build/ios/iphoneos/Runner.app/
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Linux dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - name: Generate platform projects
+        run: flutter create . --project-name zuno_devices --platforms=android,ios,web,windows,macos,linux
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Build Android
+        if: matrix.target == 'android'
+        run: flutter build apk --release
+      - name: Build Web
+        if: matrix.target == 'web'
+        run: flutter build web --release
+      - name: Build Windows
+        if: matrix.target == 'windows'
+        run: flutter build windows --release
+      - name: Build macOS
+        if: matrix.target == 'macos'
+        run: flutter build macos --release
+      - name: Build Linux
+        if: matrix.target == 'linux'
+        run: flutter build linux --release
+      - name: Build iOS unsigned
+        if: matrix.target == 'ios'
+        run: flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+          retention-days: 30
