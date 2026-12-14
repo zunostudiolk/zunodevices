@@ -42,3 +42,5 @@ The initial release is an interactive recreated interface. It does not contain l
 GitHub Actions builds Android APK, Web, Windows, macOS, Linux, and an unsigned iOS app bundle on their respective hosted runner types. Workflow artifacts are retained for 30 days after a successful run.
 
 Build verification: GitHub Actions validates each supported target before publishing its artifact.
+
+CI note: analyzer informational deprecation notices do not block release builds; errors still fail the workflow.
