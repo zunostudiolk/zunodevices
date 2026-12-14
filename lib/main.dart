@@ -55,7 +55,7 @@ class _HomeState extends State<Home>{
  if(tab==1)SliverPadding(padding:const EdgeInsets.all(22),sliver:SliverList.list(children:[Wrap(spacing:10,runSpacing:10,children:['Browser','Calculator','Calendar','Clock','Gallery','Files','Notes','Music','Settings','Messages'].map((x)=>Chip(avatar:const Icon(Icons.apps,size:17),label:Text(x))).toList()),const SizedBox(height:16),const Text('App experiences run inside supported simulated profiles. Native third-party compatibility depends on the selected OS environment.',style:TextStyle(color:Colors.white60))])),
  if(tab==2)SliverPadding(padding:const EdgeInsets.all(22),sliver:SliverList.list(children:[const Icon(Icons.cloud_sync_outlined,size:48,color:blue),const SizedBox(height:12),const Text('Update service ready for integration',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('New device profiles, OS versions and app updates will be delivered through the Zuno update service.',style:TextStyle(color:Colors.white60))]))
  ])))
- ]))),
+ ])),
  bottomNavigationBar:wide?null:NavigationBar(backgroundColor:panel,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const[NavigationDestination(icon:Icon(Icons.devices),label:'Devices'),NavigationDestination(icon:Icon(Icons.apps),label:'Apps'),NavigationDestination(icon:Icon(Icons.system_update),label:'Updates')]));
  }
 }
